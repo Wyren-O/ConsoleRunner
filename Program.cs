@@ -1,42 +1,42 @@
 ﻿using System;
+using Raylib_cs;
+using Game.Graphics;
 using GameMap;
-using Cons.game.Graphcis;
 
-namespace NotImportant
+
+namespace TheGame
 {
     class Program
     {
-        static TheMap map = new TheMap();
+        static GameState state = new GameState();
 
-        static void Main(string[] args)
+        static void Main()
         {
-            Console.CursorVisible = false;
-            Console.SetWindowSize(TheMap.MapWidth + 5, TheMap.MapHeight + 5);
+            RaylibRenderer.Init();
 
-            while (true)
+            while (!RaylibRenderer.ShouldClose())
             {
-                GraphicRender.Draw(map);
-                ConsoleKeyInfo key = Console.ReadKey(true);
-                HandleInput(key.Key);
+                if (Raylib.IsKeyPressed(KeyboardKey.W) && state.CursorY > 0) state.CursorY--;
+                if (Raylib.IsKeyPressed(KeyboardKey.S) && state.CursorY < GameState.MapHeight - 1) 
+                    if (state.Map[state.PlayerX + 1, state.PlayerY] != 2)
+                    {
+                        state.PlayerX++;
+                    };
+                if (Raylib.IsKeyPressed(KeyboardKey.A) && state.CursorX > 0) state.CursorX--;
+                if (Raylib.IsKeyPressed(KeyboardKey.D) && state.CursorX < GameState.MapWidth - 1) state.CursorX++;
+
+                if (Raylib.IsKeyPressed(KeyboardKey.Space))
+                {
+                    if (state.Gold >= 100 && state.Map[state.CursorX, state.CursorY] == 1)
+                    {
+                        state.Map[state.CursorX, state.CursorY] = 3;
+                        state.Gold -= 100;
+                    }
+                }
+
+                RaylibRenderer.Draw(state);
             }
-        }
-        static void HandleInput(ConsoleKey key)
-        {
-            int newX = map.PlayerX;
-            int newY = map.PlayerY;
-            switch (key)
-            {
-                case ConsoleKey.W: newY--; break;
-                case ConsoleKey.S: newY++; break;
-                case ConsoleKey.D: newX++; break;
-                case ConsoleKey.A: newX--; break;
-                case ConsoleKey.Escape: Environment.Exit(0); break;
-            }
-            if (newX >= 0 && newX < TheMap.MapWidth && newY >= 0 && newY < TheMap.MapHeight) 
-            { 
-                map.PlayerX = newX;
-                map.PlayerY = newY;
-            }
+            RaylibRenderer.Close();
         }
     }
 }
